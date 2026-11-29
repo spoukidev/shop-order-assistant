@@ -53,9 +53,12 @@ else if (body.object === 'instagram' || body.object === 'page') {
   }
 }
 // 3) Test payload: { "channel": "test", "from": "demo-1", "name": "Amine", "text": "..." }
+// Always labelled "test": these arrive unsigned, so trusting body.channel would let
+// anyone who finds the webhook URL make the shop send real WhatsApp/Instagram
+// replies to any number or account.
 else if (body.text) {
   push({
-    channel: body.channel || 'test',
+    channel: 'test',
     customer_id: body.from || 'test-user',
     customer_name: body.name || '',
     message_id: 'test-' + Date.now(),

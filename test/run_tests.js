@@ -46,6 +46,10 @@ const cases = [
     hook: { body: { channel: 'test', from: 'demo-4', text: "Ma commande n'est jamais arrivée !!" } },
     ai: { intent: 'other', language: 'french', items: [] },
     expect: { route: 'handoff' } },
+  { name: 'Unsigned payload claiming WhatsApp stays a test message (no real reply)',
+    hook: { body: { channel: 'whatsapp', from: '213555000111', text: 'Salam, ch7al el hoodie?' } },
+    ai: { intent: 'question', language: 'darija', question: 'How much is the hoodie?', items: [] },
+    expect: { route: 'question', channel: 'test' } },
   { name: 'Ignores Instagram echo of our own reply',
     hook: { body: { object: 'instagram', entry: [{ messaging: [{ sender: { id: 'PAGE1' }, recipient: { id: 'IG77' },
       message: { mid: 'm2', text: 'Merci !', is_echo: true } }] }] } },
@@ -71,6 +75,7 @@ for (const c of cases) {
     if (JSON.stringify(order[k]) !== JSON.stringify(v)) errs.push(`${k}: got ${JSON.stringify(order[k])}, want ${JSON.stringify(v)}`);
   }
   if (!sent.reply_text) errs.push('empty reply');
+  if (msg.channel === 'test' && Object.keys(sent.api_body).length) errs.push('test message produced an API body');
   console.log((errs.length ? 'FAIL' : 'PASS') + '  ' + c.name + (errs.length ? '\n      ' + errs.join('\n      ') : ''));
   console.log('      channel=' + msg.channel + ' route=' + order.route + '\n      reply: ' + sent.reply_text.replace(/\n/g, ' / '));
   if (msg.channel !== 'test') console.log('      api_body: ' + JSON.stringify(sent.api_body).slice(0, 110));
